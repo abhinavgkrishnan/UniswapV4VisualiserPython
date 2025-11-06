@@ -101,6 +101,7 @@ all_ticks = previous_ticks + [active_tick_info] + subsequent_ticks
 
 # Convert to DataFrame for easier plotting
 df_active = pd.DataFrame(all_ticks)
+df_active['liquidity_active'] = df_active['liquidity_active'].astype(float)
 
 # Create the plot (Uniswap style)
 fig, ax = plt.subplots(figsize=(16, 7))
@@ -108,8 +109,8 @@ fig, ax = plt.subplots(figsize=(16, 7))
 # Create bar colors (current tick in different color)
 colors = ['#F51E87' if is_current else '#2172E5' for is_current in df_active['is_current']]
 
-# Plot bars
-bars = ax.bar(df_active['tick'], df_active['liquidity_active'], 
+# Plot bars (scale liquidity by 1e18 for display)
+bars = ax.bar(df_active['tick'], df_active['liquidity_active'] / 1e18,
               width=tick_spacing * 0.8, color=colors, alpha=0.8, edgecolor='navy', linewidth=0.3)
 
 # Mark current tick with vertical line
@@ -118,7 +119,7 @@ ax.axvline(x=current_tick, color='red', linestyle='--', linewidth=2,
 
 # Styling
 ax.set_xlabel('Tick', fontsize=13, fontweight='bold')
-ax.set_ylabel('Active Liquidity', fontsize=13, fontweight='bold')
+ax.set_ylabel('Active Liquidity (× 10¹⁸)', fontsize=13, fontweight='bold')
 ax.set_title(f'Active Liquidity Distribution\n(±{ZOOM_RANGE:,} ticks from current price)', 
              fontsize=15, fontweight='bold')
 ax.grid(axis='y', alpha=0.3, linestyle='--')
